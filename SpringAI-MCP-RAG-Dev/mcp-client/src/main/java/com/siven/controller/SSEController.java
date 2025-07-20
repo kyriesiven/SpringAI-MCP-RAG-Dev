@@ -1,5 +1,6 @@
 package com.siven.controller;
 
+import com.siven.enums.SSEMsgType;
 import com.siven.utils.SSEServer;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +20,13 @@ public class SSEController {
 
         return SSEServer.connect(userId);
 
+    }
+
+    // SSE发送单个消息
+    @GetMapping("sendMessage")
+    public Object sendMessage(@RequestParam String userId, @RequestParam String message){
+       SSEServer.sendMsg(userId, message, SSEMsgType.MESSAGE);
+       return "ok";
     }
 
 }

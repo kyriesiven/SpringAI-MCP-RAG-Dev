@@ -1,7 +1,7 @@
 package com.siven.service.impl;
 
 import com.siven.service.ChatService;
-import jakarta.annotation.Resource;
+
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.stereotype.Service;

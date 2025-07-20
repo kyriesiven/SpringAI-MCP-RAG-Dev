@@ -1,7 +1,9 @@
 package com.siven.utils;
 
 
+import com.siven.enums.SSEMsgType;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.Map;
@@ -34,6 +36,33 @@ public class SSEServer {
 
         return sseEmitter;
 
+    }
+
+    public static void sendMsg(String useId, String message, SSEMsgType msgType) {
+        if (CollectionUtils.isEmpty(sseClients)){
+            return;
+        }
+
+        if (sseClients.containsKey(useId)) {
+            SseEmitter sseEmitter = sseClients.get(useId);
+            sendEmitterMessage(sseEmitter, useId, message, msgType);
+        }
+
+    }
+
+    // 通用发送消息
+    private static void sendEmitterMessage(SseEmitter sseEmitter, String userId, String message, SSEMsgType msgType){
+
+        try {
+            SseEmitter.SseEventBuilder msgEvent = sseEmitter.event()
+                    .id(userId)
+                    .data(message)
+                    .name(msgType.type);
+            sseEmitter.send(msgEvent);
+        } catch (Exception e) {
+            log.error("SSE异常...{}",e.getMessage());
+            remove(userId);
+        }
     }
 
     public static Runnable timeoutCallback(String userId){
