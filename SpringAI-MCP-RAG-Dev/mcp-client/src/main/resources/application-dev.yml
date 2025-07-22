@@ -1,2 +1,5 @@
 server:
   port: 5090
+
+website:
+  domain: http://127.0.0.1:5501
