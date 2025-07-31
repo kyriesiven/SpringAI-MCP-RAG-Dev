@@ -1,13 +1,16 @@
 package com.siven.service.impl;
 
+import cn.hutool.json.JSONUtil;
 import com.siven.bean.ChatEntity;
+import com.siven.bean.ChatResponseEntity;
 import com.siven.enums.SSEMsgType;
 import com.siven.service.ChatService;
-
 import com.siven.utils.SSEServer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
@@ -43,11 +46,11 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public String chatTest(String prompt) {
 
-        try {
-            Thread.sleep(6000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+//        try {
+//            Thread.sleep(6000);
+//        } catch (InterruptedException e) {
+//            throw new RuntimeException(e);
+//        }
         return chatClient.prompt(prompt).call().content();
 
     }
@@ -55,22 +58,22 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public Flux<ChatClientResponse> streamResponse(String prompt) {
 
-        try {
-            Thread.sleep(6000);  // 等待6秒钟
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+//        try {
+//            Thread.sleep(6000);  // 等待6秒钟
+//        } catch (InterruptedException e) {
+//            throw new RuntimeException(e);
+//        }
         return chatClient.prompt(prompt).stream().chatClientResponse();
     }
 
     @Override
     public Flux<String> streamStr(String prompt) {
 
-        try {
-            Thread.sleep(6000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+//        try {
+//            Thread.sleep(6000);
+//        } catch (InterruptedException e) {
+//            throw new RuntimeException(e);
+//        }
         return chatClient.prompt(prompt).stream().content();
     }
 
@@ -90,5 +93,64 @@ public class ChatServiceImpl implements ChatService {
             return content;
         }).collect(Collectors.toList());
 
+
+        String fullContent = list.stream().collect(Collectors.joining());
+
+        ChatResponseEntity chatResponseEntity = new ChatResponseEntity(fullContent, botMsgId);
+
+        SSEServer.sendMsg(userId, JSONUtil.toJsonStr(chatResponseEntity), SSEMsgType.FINISH);
+
     }
+
+
+    // Dify 智能体引擎构建平台
+    private static final String ragPROMPT = """
+                                              基于上下文的知识库内容回答问题：
+                                              【上下文】
+                                              {context}
+                                              
+                                              【问题】
+                                              {question}
+                                              
+                                              【输出】
+                                              如果没有查到，请回复：不知道。
+                                              如果查到，请回复具体的内容。不相关的近似内容不必提到。
+                                              """;
+
+    @Override
+    public void daChatRagSearch(ChatEntity chatEntity, List<Document> ragContext){
+
+        String userId = chatEntity.getCurrentUserName();
+        String question = chatEntity.getMessage();
+        String botMsgId = chatEntity.getBotMsgId();
+
+        // 构建 ragPrompt
+        String context = null;
+        if(ragContext != null && ragContext.size() > 0){
+            context = ragContext.stream().map(Document::getText).collect(Collectors.joining("\n"));
+        }
+
+        // 组装提示词
+        Prompt prompt = new Prompt(ragPROMPT
+                .replace("{context}", context)
+                .replace("{question}", question));
+
+        Flux<String> stringFlux = chatClient.prompt(prompt).stream().content();
+
+        List<String> list = stringFlux.toStream().map(chatResponse -> {
+            String content = chatResponse.toString();
+            SSEServer.sendMsg(userId, content, SSEMsgType.ADD);
+            log.info("content：{}", content);
+            return content;
+        }).collect(Collectors.toList());
+
+
+        String fullContent = list.stream().collect(Collectors.joining());
+
+        ChatResponseEntity chatResponseEntity = new ChatResponseEntity(fullContent, botMsgId);
+
+        SSEServer.sendMsg(userId, JSONUtil.toJsonStr(chatResponseEntity), SSEMsgType.FINISH);
+
+
+    };
 }

@@ -4,13 +4,38 @@ spring:
   profiles:
     active: dev
   ai:
+    embedding:
+      transformer:
+        onnx:
+          model-uri: classpath:all-MiniLM-L6-v2/model.onnx
+          model-input-name: input_ids, attention_mask, token_type_ids
+          model-output-name: token_embeddings
+        tokenizer:
+          uri: classpath:all-MiniLM-L6-v2/tokenizer.json
+
     openai:
       api-key: ${OPENAI_API_KEY}
       base-url: ${OPENAI_BASE_URL}
       chat:
         options:
           model: ${OPENAI_MODEL}
+    vectorstore:
+      redis:
+        initialize-schema: true
+        index-name: siven-vectorstore
+        prefix: 'embedding:'
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 9379
+      password: 123456
 
 logging:
   level:
     root: info
+
+internet:
+  websearch:
+    searxng:
+      url: http://127.0.0.1:6080/search
+      counts: 20

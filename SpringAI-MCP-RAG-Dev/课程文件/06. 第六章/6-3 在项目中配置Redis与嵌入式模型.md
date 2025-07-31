@@ -33,6 +33,6 @@ spring:
     vectorstore:
       redis:
         initialize-schema: true         # 是否初始化所需的模式
-        index-name: lee-vectorstore     # 用于存储向量的索引名称
+        index-name:siven-vectorstore     # 用于存储向量的索引名称
         prefix: 'embedding:'             # Redis 键的前缀
 ```

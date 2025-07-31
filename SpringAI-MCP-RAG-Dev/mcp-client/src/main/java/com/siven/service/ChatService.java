@@ -2,7 +2,10 @@ package com.siven.service;
 
 import com.siven.bean.ChatEntity;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.document.Document;
 import reactor.core.publisher.Flux;
+
+import java.util.List;
 
 public interface ChatService {
 
@@ -17,5 +20,8 @@ public interface ChatService {
 
     // 和大模型交互
     public void doChat(ChatEntity chatEntity);
+
+    // Rag知识库检索汇总给大模型输出
+    public void daChatRagSearch(ChatEntity chatEntity, List<Document> ragContext);
 
 }
