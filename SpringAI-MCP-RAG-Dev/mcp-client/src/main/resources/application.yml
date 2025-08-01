@@ -38,4 +38,4 @@ internet:
   websearch:
     searxng:
       url: http://127.0.0.1:6080/search
-      counts: 20
+      counts: 15

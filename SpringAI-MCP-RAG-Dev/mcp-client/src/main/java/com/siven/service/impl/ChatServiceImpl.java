@@ -3,9 +3,12 @@ package com.siven.service.impl;
 import cn.hutool.json.JSONUtil;
 import com.siven.bean.ChatEntity;
 import com.siven.bean.ChatResponseEntity;
+import com.siven.bean.SearchResult;
 import com.siven.enums.SSEMsgType;
 import com.siven.service.ChatService;
+import com.siven.service.SesrXngService;
 import com.siven.utils.SSEServer;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientResponse;
@@ -22,6 +25,9 @@ import java.util.stream.Collectors;
 public class ChatServiceImpl implements ChatService {
 
     private ChatClient chatClient;
+
+    @Resource
+    private SesrXngService sesrXngService;
 
     private String systemPrompt =
                                 """
@@ -135,6 +141,7 @@ public class ChatServiceImpl implements ChatService {
                 .replace("{context}", context)
                 .replace("{question}", question));
 
+        // 调用大模型
         Flux<String> stringFlux = chatClient.prompt(prompt).stream().content();
 
         List<String> list = stringFlux.toStream().map(chatResponse -> {
@@ -151,6 +158,72 @@ public class ChatServiceImpl implements ChatService {
 
         SSEServer.sendMsg(userId, JSONUtil.toJsonStr(chatResponseEntity), SSEMsgType.FINISH);
 
-
     };
+
+    private static final String sesrXngPROMPT = """
+                                              你是一个互联网搜索大师，请基于以下互联网返回的结果作为上下文，根据你的理解结合用户的提问综合后，生成并且输出专业的回答：
+                                              【上下文】
+                                              {context}
+                                              
+                                              【问题】
+                                              {question}
+                                              
+                                              【输出】
+                                              如果没有查到，请回复：不知道。
+                                              如果查到，请回复具体的内容。
+                                              """;
+
+    @Override
+    public void daInternetSearch(ChatEntity chatEntity){
+
+        String userId = chatEntity.getCurrentUserName();
+        String question = chatEntity.getMessage();
+        String botMsgId = chatEntity.getBotMsgId();
+
+        List<SearchResult> searchResults = sesrXngService.search(question);
+
+        String finalPrompt = buildSesrXngPrompt(question, searchResults);
+
+//        System.out.println(finalPrompt);
+
+        // 组装提示词
+        Prompt prompt = new Prompt(finalPrompt);
+
+        // 调用大模型
+        Flux<String> stringFlux = chatClient.prompt(prompt).stream().content();
+
+        List<String> list = stringFlux.toStream().map(chatResponse -> {
+            String content = chatResponse.toString();
+            SSEServer.sendMsg(userId, content, SSEMsgType.ADD);
+            log.info("content：{}", content);
+            return content;
+        }).collect(Collectors.toList());
+
+
+        String fullContent = list.stream().collect(Collectors.joining());
+
+        ChatResponseEntity chatResponseEntity = new ChatResponseEntity(fullContent, botMsgId);
+
+        SSEServer.sendMsg(userId, JSONUtil.toJsonStr(chatResponseEntity), SSEMsgType.FINISH);
+    };
+
+    private static String buildSesrXngPrompt(String question,List<SearchResult> searchResults){
+
+        StringBuilder context = new StringBuilder();  // StringBuilder 提供比 String 更高效的多字符串拼接、修改和删除操作。
+
+        System.out.println("searchResults：" + searchResults);
+
+        searchResults.forEach(searchResult ->{
+            context.append(String.format(
+                    "<context>\n[来源] %s \n [摘要] %s \n </context>\n",
+                    searchResult.getUrl(),
+                    searchResult.getContent()));
+
+        });
+
+        return sesrXngPROMPT
+                .replace("{context}", context)
+                .replace("{question}", question);
+
+    }
 }

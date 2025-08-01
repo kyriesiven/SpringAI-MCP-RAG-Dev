@@ -5,6 +5,7 @@ import com.siven.service.ChatService;
 import com.siven.service.DocumentService;
 import com.siven.utils.SivenResult;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.ai.document.Document;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -41,12 +42,12 @@ public class RagController {
 
     }
 
-    //
+    // Rag知识库检索汇总给大模型输出
     @PostMapping("Search")
-    public void Search(@RequestBody ChatEntity chatEntity){
+    public void Search(@RequestBody ChatEntity chatEntity, HttpServletResponse response){
 
         List<Document> list =documentService.doSearch(chatEntity.getMessage());
-
+        response.setCharacterEncoding("UTF-8");
         chatService.daChatRagSearch(chatEntity, list);
 
     }

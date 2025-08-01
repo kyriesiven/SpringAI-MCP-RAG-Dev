@@ -24,4 +24,7 @@ public interface ChatService {
     // Rag知识库检索汇总给大模型输出
     public void daChatRagSearch(ChatEntity chatEntity, List<Document> ragContext);
 
+    // 基于searxng实时联网搜索
+    public void daInternetSearch(ChatEntity chatEntity);
+
 }
