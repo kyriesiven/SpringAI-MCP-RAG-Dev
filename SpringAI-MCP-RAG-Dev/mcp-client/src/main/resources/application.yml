@@ -4,6 +4,22 @@ spring:
   profiles:
     active: dev
   ai:
+    mcp:
+      client:
+        enabled: true
+        name: spring-ai-mcp-client
+        type: ASYNC
+        sse:
+          connections:
+            server1:
+              url: https://mcp.amap.com
+              sse-endpoint: /sse?key=be63e6e695a01d1f81dfc87b3f68db35
+            server2:
+              url: http://127.0.0.1:5080/
+              sse-endpoint: /sse
+#        stdio:
+#          servers-configuration: classpath:mcp-server.json
+
     embedding:
       transformer:
         onnx:
