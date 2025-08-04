@@ -10,7 +10,21 @@ spring:
         version: 1.0.0
         sse-endpoint: /sse
         type: async
-
+  mail:
+    host: smtp.qq.com
+    port: 465
+    username: 2392659498@qq.com
+    password: hvaeichttulqeaaj
+    protocol: smtp
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          socketFactory:
+            port: 465
+            class: javax.net.ssl.SSLSocketFactory
+          ssl:
+            enable: true
 
 logging:
   level:

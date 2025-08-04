@@ -1,6 +1,7 @@
 package com.siven;
 
 import com.siven.mcp.tool.DateTool;
+import com.siven.mcp.tool.EmailTool;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.method.MethodToolCallbackProvider;
 import org.springframework.boot.SpringApplication;
@@ -17,9 +18,9 @@ public class Application {
      * 注册MCP工具
      */
     @Bean
-    public ToolCallbackProvider reqistMCPTools(DateTool dateTool){
+    public ToolCallbackProvider reqistMCPTools(DateTool dateTool, EmailTool emailTool){
         return MethodToolCallbackProvider.builder()
-                .toolObjects(dateTool)
+                .toolObjects(dateTool, emailTool)
                 .build();
     }
 

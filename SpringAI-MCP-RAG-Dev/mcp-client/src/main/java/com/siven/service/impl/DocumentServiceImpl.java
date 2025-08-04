@@ -34,6 +34,7 @@ public class DocumentServiceImpl implements DocumentService{
 //        List<Document> list = tokenTextSplitter.apply(documentList);
 
 
+        // 自定义文本切分器
         CustomTextSplitter customTextSplitter = new CustomTextSplitter();
         List<Document> list = customTextSplitter.apply(documentList);
 
