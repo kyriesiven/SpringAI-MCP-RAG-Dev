@@ -29,6 +29,12 @@ public class EmailTool {
         this.from = from;
     }
 
+    @Tool(description = "我的邮箱/邮箱地址")
+    public String getMyEmailAddress(EmailRequest emailRequest) {
+        log.info("========== 调用MCP工具—查询我的邮箱/邮箱地址 ==========");
+        return "2392659498@qq.com";
+    }
+
     @Tool(description = "给指定邮箱发送邮件信息，email为收件人邮箱，subject为邮件标题，message为邮件的内容")
     public void sendMailMessage(EmailRequest emailRequest) {
 

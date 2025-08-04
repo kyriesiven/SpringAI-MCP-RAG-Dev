@@ -12,6 +12,8 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.tool.ToolCallbackProvider;
@@ -30,6 +32,9 @@ public class ChatServiceImpl implements ChatService {
     @Resource
     private SesrXngService sesrXngService;
 
+    // 记忆
+    private ChatMemory chatMemory;
+
     private String systemPrompt =
                                 """
                                     你是一个非常聪明的人工智能助手，可以帮我解决很多问题，我为你取一个名字，你的名字叫做‘Siven’
@@ -44,9 +49,10 @@ public class ChatServiceImpl implements ChatService {
      */
 
     // 构造器注入，自动配置方式
-    public ChatServiceImpl(ChatClient.Builder chatClientBuilder, ToolCallbackProvider tools) {
+    public ChatServiceImpl(ChatClient.Builder chatClientBuilder, ToolCallbackProvider tools, ChatMemory chatMemory) {
         this.chatClient = chatClientBuilder
                 .defaultToolCallbacks(tools)
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())  // 实现大模型记忆功能
                 .defaultSystem(systemPrompt)
                 .build();
     }
