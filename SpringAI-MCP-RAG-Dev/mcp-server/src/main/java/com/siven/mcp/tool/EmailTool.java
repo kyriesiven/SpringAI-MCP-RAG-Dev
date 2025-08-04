@@ -1,6 +1,9 @@
 package com.siven.mcp.tool;
 
 import com.siven.Bean.EmailRequest;
+import com.vladsch.flexmark.html.HtmlRenderer;
+import com.vladsch.flexmark.parser.Parser;
+import com.vladsch.flexmark.util.data.MutableDataSet;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +42,9 @@ public class EmailTool {
             helper.setFrom(from);
             helper.setTo(emailRequest.getEmail());
             helper.setSubject(emailRequest.getSubject());
-            helper.setText(emailRequest.getMessage());
+//            helper.setText(emailRequest.getMessage());
+            helper.setText(convertToHtml(emailRequest.getMessage()), true);
+
             mailSender.send(mimeMessage);
         } catch (MessagingException e) {
             log.error("========== 发送邮箱失败 ==========");
@@ -47,5 +52,18 @@ public class EmailTool {
         }
     }
 
+    /**
+     * markdown 转 html
+     * @param markdownStr
+     * @return
+     */
+    public static String convertToHtml(String markdownStr) {
+
+        MutableDataSet dataSet = new MutableDataSet();
+        Parser parser = Parser.builder(dataSet).build();
+        HtmlRenderer htmlRenderer = HtmlRenderer.builder(dataSet).build();
+
+        return htmlRenderer.render(parser.parse(markdownStr));
+    }
 
 }
