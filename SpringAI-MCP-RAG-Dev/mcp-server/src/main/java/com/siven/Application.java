@@ -2,6 +2,7 @@ package com.siven;
 
 import com.siven.mcp.tool.DateTool;
 import com.siven.mcp.tool.EmailTool;
+import com.siven.mcp.tool.ProductTool;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.method.MethodToolCallbackProvider;
@@ -20,9 +21,9 @@ public class Application {
      * 注册MCP工具
      */
     @Bean
-    public ToolCallbackProvider reqistMCPTools(DateTool dateTool, EmailTool emailTool){
+    public ToolCallbackProvider reqistMCPTools(DateTool dateTool, EmailTool emailTool, ProductTool productTool){
         return MethodToolCallbackProvider.builder()
-                .toolObjects(dateTool, emailTool)
+                .toolObjects(dateTool, emailTool, productTool)
                 .build();
     }
 
